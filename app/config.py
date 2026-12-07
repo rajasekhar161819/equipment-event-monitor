@@ -7,7 +7,7 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://redis:6379/0"
 
     simulator_interval_seconds: int = 3
     simulator_max_rows: int = 500

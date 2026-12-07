@@ -12,12 +12,39 @@ from sqlalchemy import (
     Text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import TypeDecorator
 
 from app.database import Base
 
 
 def utc_now():
     return datetime.now(timezone.utc)
+
+
+class UTCDateTime(TypeDecorator):
+    """Always store UTC and always return timezone-aware UTC datetimes.
+
+    PostgreSQL (timestamptz) already does this. SQLite drops tzinfo, so
+    without this decorator reads come back naive and comparisons with
+    aware datetimes raise TypeError.
+    """
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("Naive datetime is not allowed")
+        return value.astimezone(timezone.utc)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 class EventCodeRule(Base):
@@ -60,11 +87,11 @@ class ScheduledTask(Base):
     )
 
     start_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True)
+         UTCDateTime()
     )
 
     stop_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True)
+        UTCDateTime()
     )
 
     interval_minutes: Mapped[int] = mapped_column(
@@ -76,11 +103,11 @@ class ScheduledTask(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=utc_now
+        UTCDateTime(), default=utc_now
     )
 
     deleted_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
+        UTCDateTime(), nullable=True
     )
 
 
@@ -101,11 +128,11 @@ class ExecutionHistory(Base):
     )
 
     started_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=utc_now
+        UTCDateTime(), default=utc_now
     )
 
     finished_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
+        UTCDateTime(), nullable=True
     )
 
     file_name: Mapped[str | None] = mapped_column(
@@ -170,7 +197,7 @@ class ProcessedEvent(Base):
     cursor: Mapped[int] = mapped_column(Integer)
 
     timestamp: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), index=True
+         UTCDateTime(), index=True
     )
 
     event_code: Mapped[str] = mapped_column(

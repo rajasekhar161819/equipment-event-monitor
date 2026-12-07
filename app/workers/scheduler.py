@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import select, func
 
@@ -39,7 +39,7 @@ def dispatch_due_tasks():
                 .where(
                     ExecutionHistory.task_id == task.task_id,
                     ExecutionHistory.started_at >= due_time,
-                    ExecutionHistory.started_at < due_time + task.interval_minutes,
+                    ExecutionHistory.started_at < due_time +  timedelta(minutes=task.interval_minutes),
                 )
             )
 

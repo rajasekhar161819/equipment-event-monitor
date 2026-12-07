@@ -85,6 +85,10 @@ def process_equipment_task(self, task_id: int):
             execution.start_cursor = metadata["start_cursor"]
             execution.end_cursor = metadata["end_cursor"]
 
+            # Persist file info now so a later failure still records it
+            # (the except block rolls back anything uncommitted).
+            db.commit()
+
             # Download CSV.
             csv_response = httpx.get(
                 f"{SIMULATOR_URL}{metadata['download_url']}",
