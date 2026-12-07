@@ -85,3 +85,29 @@ def get_executions(db: Session, task_id: int):
         .order_by(ExecutionHistory.started_at.desc())
     ).all()
 
+
+
+
+def get_due_time(task, now=None):
+
+    now = now or datetime.now(timezone.utc)
+
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+
+    if now < task.start_at:
+        return None
+
+    elapsed = now - task.start_at
+
+    occurrence = int(
+        elapsed.total_seconds()
+        // (task.interval_minutes * 60)
+    )
+
+    return task.start_at + timedelta(
+        minutes=occurrence * task.interval_minutes
+    )
+
+
+
