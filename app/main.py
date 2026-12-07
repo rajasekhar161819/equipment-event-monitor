@@ -6,7 +6,10 @@ from fastapi import FastAPI
 
 
 from app.config import settings
-
+from app.api import (
+    event_codes,
+    tasks,
+)
 from app.services.simulator_runner import simulator_loop
 
 @asynccontextmanager
@@ -27,6 +30,9 @@ app = FastAPI(title=settings.app_name,
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(event_codes.router)
+app.include_router(tasks.router)
 
 
 @app.get("/")
