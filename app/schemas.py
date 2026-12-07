@@ -84,3 +84,19 @@ class ExecutionResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class EventResponse(BaseModel):
+    event_id: int
+    machine_id: str
+    cursor: int
+    timestamp: datetime
+    event_code: str
+    severity: str
+
+    model_config = {"from_attributes": True}
+
+
+class EventListResponse(BaseModel):
+    items: list[EventResponse]
+    total_count: int
+    page: int
+    page_size: int
