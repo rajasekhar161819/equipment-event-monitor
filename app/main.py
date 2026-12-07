@@ -9,6 +9,7 @@ from app.config import settings
 from app.api import (
     event_codes,
     tasks,
+    simulator
 )
 from app.services.simulator_runner import simulator_loop
 
@@ -33,6 +34,7 @@ app = FastAPI(title=settings.app_name,
 
 app.include_router(event_codes.router)
 app.include_router(tasks.router)
+app.include_router(simulator.router)
 
 
 @app.get("/")
